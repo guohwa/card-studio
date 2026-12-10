@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Roamcard Studio · 虚构游戏卡片生成器（演示）</title>
+<meta name="description" content="Roamcard Studio 是一个纯前端的虚构游戏卡片生成器演示：随机生成虚构角色资料、裁剪照片、实时预览并导出带 SAMPLE 水印的 PNG。仅用于游戏与设计演示，不是真实证件。" />
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="#top" aria-label="Roamcard Studio 首页">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 23V9h6.2c3 0 4.8 1.7 4.8 4.3 0 2-1 3.5-2.8 4.1l3.2 5.6h-3.2l-2.8-5h-2.2v5H11Zm3-7.6h3c1.3 0 2-.7 2-1.9s-.7-1.9-2-1.9h-3v3.8Z" fill="currentColor"/></svg>
+    </span>
+    <span class="brand-text">Roamcard<span class="brand-sub">STUDIO</span></span>
+  </a>
+  <nav class="site-nav">
+    <a href="#studio">工作室</a>
+    <a href="#styles">版式</a>
+    <a href="#faq">说明</a>
+  </nav>
+  <span class="pill-flag">纯虚构演示</span>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <p class="eyebrow">FICTIONAL CARD STUDIO</p>
+    <h1>给你的游戏角色<br />造一张俱乐部通行证</h1>
+    <p class="lede">随机生成虚构姓名与会员编号，配上你有权使用的照片，实时预览并导出 PNG。全部在浏览器本地完成，不上传任何内容。</p>
+    <ul class="hero-chips">
+      <li>纯前端 · 无后端</li>
+      <li>本地裁剪照片</li>
+      <li>导出 1580×1000 PNG</li>
+      <li>全程 SAMPLE 水印</li>
+    </ul>
+  </section>
+
+  <section class="studio" id="studio">
+    <div class="panel controls">
+
+      <div class="step">
+        <div class="step-head"><span class="step-num">01</span><h2>选择版式</h2></div>
+        <div class="theme-grid" role="radiogroup" aria-label="卡片版式">
+          <button class="theme-swatch is-active" data-theme="midnight" role="radio" aria-checked="true">
+            <span class="swatch-preview swatch-midnight" aria-hidden="true"></span>
+            <span class="swatch-name">Midnight Gold</span>
+            <span class="swatch-desc">夜幕金线 · 深色</span>
+          </button>
+          <button class="theme-swatch" data-theme="neon" role="radio" aria-checked="false">
+            <span class="swatch-preview swatch-neon" aria-hidden="true"></span>
+            <span class="swatch-name">Neon Arcade</span>
+            <span class="swatch-desc">霓虹街机 · 高对比</span>
+          </button>
+          <button class="theme-swatch" data-theme="paper" role="radio" aria-checked="false">
+            <span class="swatch-preview swatch-paper" aria-hidden="true"></span>
+            <span class="swatch-name">Paper Club</span>
+            <span class="swatch-desc">纸感俱乐部 · 浅色</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-head"><span class="step-num">02</span><h2>生成虚构资料</h2></div>
+        <div class="persona-row" role="radiogroup" aria-label="角色设定">
+          <button class="chip is-active" data-persona="any" role="radio" aria-checked="true">随机</button>
+          <button class="chip" data-persona="masc" role="radio" aria-checked="false">男性角色</button>
+          <button class="chip" data-persona="fem" role="radio" aria-checked="false">女性角色</button>
+        </div>
+        <button class="btn btn-primary" id="generateBtn">生成一套虚构资料</button>
+        <dl class="profile-list" id="profileList">
+          <div><dt>角色名</dt><dd id="fName">—</dd></div>
+          <div><dt>会员编号</dt><dd id="fNo">—</dd></div>
+          <div><dt>身份 / 等级</dt><dd id="fTier">—</dd></div>
+          <div><dt>所属俱乐部</dt><dd id="fCity">—</dd></div>
+          <div><dt>签发 / 到期</dt><dd id="fDates">—</dd></div>
+        </dl>
+      </div>
+
+      <div class="step">
+        <div class="step-head"><span class="step-num">03</span><h2>照片与裁剪</h2></div>
+        <div class="photo-actions">
+          <label class="btn btn-ghost" for="photoInput">选择照片</label>
+          <input type="file" id="photoInput" accept="image/*" hidden />
+          <button class="btn btn-ghost" id="sampleBtn" type="button">载入示例头像</button>
+          <button class="btn btn-ghost" id="removePhotoBtn" type="button" disabled>移除</button>
+        </div>
+        <p class="hint" id="photoHint">请使用你有权使用的照片；照片只在本地处理，不会上传。</p>
+      </div>
+
+      <div class="step">
+        <div class="step-head"><span class="step-num">04</span><h2>导出</h2></div>
+        <button class="btn btn-primary" id="downloadBtn">下载 PNG</button>
+        <button class="btn btn-quiet" id="resetBtn" type="button">重置资料</button>
+      </div>
+
+    </div>
+
+    <div class="preview-col">
+      <div class="preview-frame">
+        <canvas id="cardCanvas" width="1580" height="1000" aria-label="卡片实时预览"></canvas>
+      </div>
+      <div class="preview-meta">
+        <span class="sample-tag">SAMPLE · NOT A REAL ID</span>
+        <span class="preview-size">1580 × 1000 px</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="styles">
+    <div class="section-head">
+      <p class="eyebrow">CARD VARIATIONS</p>
+      <h2>三种完全虚构的版式</h2>
+      <p class="section-sub">所有版式都是为本演示原创的俱乐部游戏卡设计，不含任何国家证件元素、徽章或编号规则。</p>
+    </div>
+    <div class="cards-3">
+      <article class="info-card">
+        <h3>Midnight Gold</h3>
+        <p>深色底 + 金线描边，适合剧情向 RPG 的贵宾会员卡，信息层级最克制。</p>
+      </article>
+      <article class="info-card">
+        <h3>Neon Arcade</h3>
+        <p>霓虹渐变与网格纹理，适合赛博、音游、街机主题的游戏内通行证。</p>
+      </article>
+      <article class="info-card">
+        <h3>Paper Club</h3>
+        <p>米白纸感 + 墨绿字色，适合桌游、读书会、线下聚会的实体卡风格。</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="section-head">
+      <p class="eyebrow">NOTES</p>
+      <h2>这个演示做了什么、没做什么</h2>
+    </div>
+    <div class="faq-grid">
+      <div class="faq-item">
+        <h3>只有前端</h3>
+        <p>资料生成、照片裁剪、卡片绘制、PNG 导出全部在浏览器本地完成，无任何接口请求。</p>
+      </div>
+      <div class="faq-item">
+        <h3>全虚构数据</h3>
+        <p>姓名、编号、日期、城市均为随机虚构组合，不对应任何真实个人、机构或证件编号体系。</p>
+      </div>
+      <div class="faq-item">
+        <h3>强制水印</h3>
+        <p>预览与导出图片都带有 <code>SAMPLE · NOT A REAL ID</code> 平铺水印与角标，无法关闭。</p>
+      </div>
+      <div class="faq-item">
+        <h3>不是证件</h3>
+        <p>本工具仅供游戏、跑团、设计演示使用，不能用于身份验证、驾驶资格或任何真实场景。</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>Roamcard Studio · 虚构游戏卡片生成器演示</p>
+  <p class="footer-sub">SAMPLE · NOT A REAL ID · 无任何法律效力</p>
+</footer>
+
+<!-- 裁剪弹层 -->
+<div class="modal" id="cropModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
+    <h3 id="cropTitle">调整照片</h3>
+    <p class="modal-sub">拖动调整位置，滑动缩放；确认后照片仅保留在本地内存中。</p>
+    <div class="cropper" id="cropper">
+      <img id="cropImg" alt="待裁剪照片" draggable="false" />
+      <div class="crop-frame" aria-hidden="true"></div>
+    </div>
+    <label class="zoom-row">缩放
+      <input type="range" id="zoomRange" min="1" max="3" step="0.01" value="1" />
+    </label>
+    <div class="modal-actions">
+      <button class="btn btn-quiet" id="cropCancel" type="button">取消</button>
+      <button class="btn btn-primary" id="cropConfirm" type="button">确认并使用</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
